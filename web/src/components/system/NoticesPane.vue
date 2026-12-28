@@ -1,8 +1,13 @@
 <script setup lang="ts">
-/** Health > Notices: problems the backend registry reports, and hidden ones. */
+/** Health > Notices: problems from the backend and the config, and hidden ones. */
 import { computed, shallowRef } from "vue";
 import { CircleCheck } from "@lucide/vue";
-import { useNotices } from "@/composables/useHealth";
+import {
+  hiddenAt,
+  sortNotices,
+  useConfigChecks,
+  useNotices,
+} from "@/composables/useHealth";
 import { useT } from "@/composables/useT";
 import type { NoticeFilter } from "@/types/health";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -14,9 +19,33 @@ import NoticeRow from "./NoticeRow.vue";
 const props = defineProps<{ filter: NoticeFilter }>();
 const { t } = useT(["views/system", "common"]);
 
-const { notices, hidden, acknowledge, mute, unhide, unhideAll } = useNotices(
-  () => props.filter.showHidden,
+const registry = useNotices(() => props.filter.showHidden);
+const { checks, refresh: refreshMuted } = useConfigChecks();
+
+const notices = computed(() =>
+  registry.notices.value && checks.value
+    ? sortNotices([
+        ...registry.notices.value,
+        ...checks.value.filter((check) => check.muted_at === null),
+      ])
+    : undefined,
 );
+const hidden = computed(() =>
+  registry.hidden.value && checks.value
+    ? [
+        ...registry.hidden.value,
+        ...checks.value.filter((check) => check.muted_at !== null),
+      ].sort((a, b) => hiddenAt(b) - hiddenAt(a))
+    : undefined,
+);
+async function mute(id: string) {
+  await registry.mute(id);
+  await refreshMuted();
+}
+async function unhide(id: string) {
+  await registry.unhide(id);
+  await refreshMuted();
+}
 
 const shown = computed(() =>
   notices.value?.filter((notice) =>
@@ -27,7 +56,8 @@ const shown = computed(() =>
 const confirmUnhide = shallowRef(false);
 async function showAllAgain() {
   confirmUnhide.value = false;
-  await unhideAll();
+  await registry.unhideAll();
+  await refreshMuted();
 }
 </script>
 
@@ -46,7 +76,7 @@ async function showAllAgain() {
         v-for="notice in shown"
         :key="notice.id"
         :notice="notice"
-        @acknowledge="acknowledge(notice.id)"
+        @acknowledge="registry.acknowledge(notice.id)"
         @mute="mute(notice.id)"
       />
     </ul>

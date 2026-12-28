@@ -4,9 +4,9 @@ import { shallowReactive } from "vue";
 export type Toast = {
   id: number;
   message: string;
-  tone: "info" | "success" | "error";
-  /** optional link shown beside the message, eg to the page with the result */
-  action?: { label: string; to: string };
+  tone: "info" | "success" | "warning" | "error";
+  /** optional link or button beside the message, eg to the page with the result */
+  action?: { label: string; to: string } | { label: string; run: () => void };
 };
 
 const toasts = shallowReactive<Toast[]>([]);

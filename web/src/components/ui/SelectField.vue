@@ -7,6 +7,7 @@ defineProps<{
   options: { value: string; label: string }[];
   placeholder?: string;
   hint?: string;
+  disabled?: boolean;
 }>();
 const model = defineModel<string>({ required: true });
 const id = useId();
@@ -18,7 +19,7 @@ const id = useId();
       <label :for="id">{{ label }}</label>
       <slot name="label-extra" />
     </span>
-    <select :id="id" v-model="model">
+    <select :id="id" v-model="model" :disabled="disabled">
       <option v-if="placeholder" value="" disabled>{{ placeholder }}</option>
       <option
         v-for="option in options"

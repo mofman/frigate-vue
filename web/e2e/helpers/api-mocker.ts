@@ -314,6 +314,39 @@ export class ApiMocker {
       }),
     );
 
+    await this.page.route("**/api/audio_labels", (route) =>
+      route.fulfill({ json: { 0: "speech", 1: "bark", 2: "scream" } }),
+    );
+
+    // Lists the settings forms offer as choices
+    await this.page.route("**/api/ffmpeg/presets", (route) =>
+      route.fulfill({
+        json: {
+          hwaccel_args: ["preset-vaapi", "preset-nvidia"],
+          input_args: ["preset-rtsp-generic", "preset-rtsp-restream"],
+          output_args: {
+            record: [
+              "preset-record-generic",
+              "preset-record-generic-audio-aac",
+            ],
+            detect: [],
+          },
+        },
+      }),
+    );
+    await this.page.route("**/api/genai/models", (route) =>
+      route.fulfill({ json: {} }),
+    );
+    await this.page.route("**/api/plus/models", (route) =>
+      route.fulfill({ json: [] }),
+    );
+    await this.page.route("**/api/*/ptz/info", (route) =>
+      route.fulfill({ json: { presets: ["gate"], profiles: [] } }),
+    );
+    await this.page.route("**/api/notifications/pubkey", (route) =>
+      route.fulfill({ json: "BPubkey" }),
+    );
+
     // Notices
     await this.page.route("**/api/notices", (route) =>
       route.fulfill({ json: overrides?.notices ?? [] }),

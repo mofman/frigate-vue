@@ -13,8 +13,10 @@ const props = withDefaults(
     height?: number;
     interval?: number;
     active?: boolean;
+    /** extra query for the image, eg to draw motion boxes */
+    query?: string;
   }>(),
-  { height: 360, interval: 10_000, active: true },
+  { height: 360, interval: 10_000, active: true, query: "" },
 );
 
 const src = shallowRef<string>();
@@ -26,7 +28,7 @@ function next() {
     src.value = demoImage(props.camera);
     return;
   }
-  const url = `${baseUrl}api/${props.camera}/latest.webp?height=${props.height}&cache=${Date.now()}`;
+  const url = `${baseUrl}api/${props.camera}/latest.webp?height=${props.height}${props.query && `&${props.query}`}&cache=${Date.now()}`;
   const image = new Image();
   image.decoding = "async";
   image.src = url;
@@ -40,7 +42,7 @@ function next() {
 }
 
 watch(
-  () => [props.camera, props.active] as const,
+  () => [props.camera, props.active, props.query] as const,
   ([, active]) => {
     clearTimeout(timer);
     if (active) next();

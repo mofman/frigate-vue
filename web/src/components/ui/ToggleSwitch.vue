@@ -1,13 +1,26 @@
 <script setup lang="ts">
 /** Accessible on/off switch. */
-defineProps<{ label: string; disabled?: boolean }>();
+defineProps<{
+  label: string;
+  disabled?: boolean;
+  /** keep the label for screen readers only, when the row already shows it */
+  hideLabel?: boolean;
+  /** id for the input, so a label elsewhere can point at it */
+  inputId?: string;
+}>();
 const model = defineModel<boolean>({ required: true });
 </script>
 
 <template>
-  <label class="toggle" :class="{ 'is-disabled': disabled }">
-    <span class="toggle__label">{{ label }}</span>
+  <label
+    class="toggle"
+    :class="{ 'is-disabled': disabled, 'is-bare': hideLabel }"
+  >
+    <span class="toggle__label" :class="{ 'visually-hidden': hideLabel }">{{
+      label
+    }}</span>
     <input
+      :id="inputId"
       v-model="model"
       class="toggle__input"
       type="checkbox"
@@ -22,6 +35,7 @@ const model = defineModel<boolean>({ required: true });
 
 <style scoped>
 .toggle {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -42,10 +56,23 @@ const model = defineModel<boolean>({ required: true });
   }
 }
 
+.toggle.is-bare {
+  inline-size: fit-content;
+  padding: 0;
+
+  &:hover {
+    background: none;
+  }
+}
+
 .toggle__input {
   position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
   opacity: 0;
-  pointer-events: none;
+  cursor: inherit;
 }
 
 .toggle__track {

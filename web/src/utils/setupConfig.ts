@@ -32,7 +32,7 @@ export const CPU_FALLBACK: DetectionHardware[] = [
 
 const ANY_CODEC = "any";
 const CAMERAS_PER_DETECTOR = 8;
-const MAX_DETECTORS = 8;
+export const MAX_DETECTORS = 8;
 // a rough figure for one camera recording around the clock at 2 Mbps
 const GB_PER_CAMERA_DAY = (2 / 8) * (86400 / 1024);
 

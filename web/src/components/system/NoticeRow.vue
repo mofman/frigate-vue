@@ -20,6 +20,7 @@ import {
 import { useT } from "@/composables/useT";
 import type { Notice } from "@/types/health";
 import { formatDateTime } from "@/utils/time";
+import DocsLink from "@/components/settings/DocsLink.vue";
 import IconButton from "@/components/ui/IconButton.vue";
 
 const props = defineProps<{ notice: Notice; hidden?: boolean }>();
@@ -43,18 +44,21 @@ const icon = computed(
 
 const scope = computed(() => {
   const { category, scope } = props.notice;
+  if (props.notice.check && category !== "camera") return scope ?? undefined;
   // only a camera scope is a name; others are ids like a release
   if (category !== "camera" || !scope) return undefined;
   return cameraLabel(config.value?.cameras[scope], scope);
 });
 
 // replace keeps backend params out of i18next's own option names
-const text = computed(() =>
-  t(`health.notices.kinds.${props.notice.kind}`, {
-    replace: props.notice.params,
-    count: props.notice.count,
-    defaultValue: props.notice.kind,
-  }),
+const text = computed(
+  () =>
+    props.notice.check?.text ??
+    t(`health.notices.kinds.${props.notice.kind}`, {
+      replace: props.notice.params,
+      count: props.notice.count,
+      defaultValue: props.notice.kind,
+    }),
 );
 
 const time = (ts: number) => formatDateTime(ts, timeOptions.value);
@@ -67,6 +71,7 @@ const meta = computed(() => {
   if (acknowledged_at !== null) {
     return t("health.notices.acknowledgedAt", { time: time(acknowledged_at) });
   }
+  if (props.notice.check) return undefined;
   return t("health.notices.occurred", {
     time: time(first_seen),
     lastTime: time(last_seen),
@@ -80,7 +85,6 @@ const external = computed(() =>
     : undefined,
 );
 
-// in app links may point at pages the new interface has not rebuilt yet
 const internal = computed(() => {
   const link = props.notice.link;
   if (!link || external.value) return undefined;
@@ -99,7 +103,7 @@ const internal = computed(() => {
         <span v-if="scope" class="notice__scope">{{ scope }}</span>
         {{ text }}
       </p>
-      <p class="notice__meta">{{ meta }}</p>
+      <p v-if="meta" class="notice__meta">{{ meta }}</p>
     </div>
     <div class="notice__actions">
       <IconButton
@@ -119,6 +123,7 @@ const internal = computed(() => {
         :title="t('health.notices.openLink')"
         ><ExternalLink :size="14"
       /></a>
+      <DocsLink v-if="notice.check?.docs" :path="notice.check.docs" />
       <template v-if="hidden">
         <IconButton
           size="sm"

@@ -68,11 +68,12 @@ const camera = computed(() =>
 );
 
 const initialTime = Number(route.query.t);
-const playback = usePlayback(
-  Number.isFinite(initialTime) && initialTime > 0
+const playback = usePlayback({
+  ...(Number.isFinite(initialTime) && initialTime > 0
     ? { initialMode: "recording", initialTime }
-    : { initialMode: "live" },
-);
+    : { initialMode: "live" }),
+  defaultRate: usePersistedRef("playback-rate", 1).value,
+});
 
 // ---- per camera preferences -------------------------------------------------
 

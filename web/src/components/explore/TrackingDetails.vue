@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** A tracked object's clip beside its timeline, kept in step with each other. */
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from "vue";
+import { useRouter } from "vue-router";
 import {
   ChevronDown,
   ChevronRight,
@@ -48,6 +49,7 @@ const { t } = useT([
   "audio",
 ]);
 const { data: config } = useConfig();
+const router = useRouter();
 const admin = useIsAdmin();
 const timeOptions = useTimeOptions();
 
@@ -262,6 +264,17 @@ const range = computed(() => {
 });
 const plate = computed(() => props.event.data.recognized_license_plate);
 
+function createObjectMask(entry: TimelineEntry) {
+  void router.push({
+    name: "settings",
+    query: {
+      page: "masksAndZones",
+      camera: entry.camera,
+      object_mask: entry.data.box?.join(","),
+    },
+  });
+}
+
 async function submitFrame(entry: TimelineEntry) {
   try {
     await http.post(
@@ -469,7 +482,11 @@ async function submitFrame(entry: TimelineEntry) {
             </ul>
           </div>
 
-          <PopoverMenu v-if="admin && plusEnabled" align="end" width="200px">
+          <PopoverMenu
+            v-if="admin && (plusEnabled || entry.data.box)"
+            align="end"
+            width="200px"
+          >
             <template #trigger="{ popovertarget }">
               <IconButton
                 size="sm"
@@ -481,6 +498,17 @@ async function submitFrame(entry: TimelineEntry) {
             </template>
             <template #default="{ close }">
               <MenuItem
+                v-if="entry.data.box"
+                role="menuitem"
+                @click="
+                  close();
+                  createObjectMask(entry);
+                "
+              >
+                {{ t("trackingDetails.createObjectMask") }}
+              </MenuItem>
+              <MenuItem
+                v-if="plusEnabled"
                 role="menuitem"
                 @click="
                   close();

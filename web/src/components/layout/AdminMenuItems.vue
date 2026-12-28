@@ -4,7 +4,13 @@
  * and the account menu. Emits `done` so the host menu can close.
  */
 import { useRouter } from "vue-router";
-import { Activity, FileCode, RotateCcw, ScrollText } from "@lucide/vue";
+import {
+  Activity,
+  FileCode,
+  RotateCcw,
+  ScrollText,
+  Settings,
+} from "@lucide/vue";
 import { useRestart } from "@/composables/useRestart";
 import { useT } from "@/composables/useT";
 import MenuItem from "@/components/ui/MenuItem.vue";
@@ -37,6 +43,10 @@ function restart() {
     {{ t("menu.systemLogs") }}
   </MenuItem>
   <MenuLabel>{{ t("menu.configuration") }}</MenuLabel>
+  <MenuItem role="menuitem" @click="go('/settings')">
+    <template #icon><Settings /></template>
+    {{ t("menu.settings") }}
+  </MenuItem>
   <MenuItem role="menuitem" @click="go('/config')">
     <template #icon><FileCode /></template>
     {{ t("menu.configurationEditor") }}

@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 // Verifies every t("ns:key") / t("key") used in src exists in the English
-// locale files. Keys are resolved against the namespaces passed to useT().
+// locale files. Keys are resolved against the namespaces passed to useT(), or
+// the `ns` option of the call.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -61,9 +62,13 @@ for (const file of walk(srcDir)) {
   const namespaces = nsMatch
     ? [...nsMatch[1].matchAll(/["']([^"']+)["']/g)].map((m) => m[1])
     : ["common"];
-  for (const match of text.matchAll(/\bt\(\s*(["'])([^"'`$]+)\1/g)) {
+  for (const match of text.matchAll(
+    /\bt\(\s*(["'])([^"'`$]+)\1(?:,\s*\{[^{}]*?\bns:\s*"([^"]+)")?/g,
+  )) {
     const raw = match[2];
-    const [ns, key] = raw.includes(":") ? raw.split(":") : [namespaces[0], raw];
+    const [ns, key] = raw.includes(":")
+      ? raw.split(":")
+      : [match[3] ?? namespaces[0], raw];
     if (!hasKey(ns, key)) {
       missing.push(`${relative(root, file)}: ${ns}:${key}`);
     }

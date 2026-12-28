@@ -58,6 +58,12 @@ export const router = createRouter({
       meta: { admin: true },
     },
     {
+      // viewers may open some of its pages, which the view itself decides
+      path: "/settings",
+      name: "settings",
+      component: () => import("@/views/SettingsView.vue"),
+    },
+    {
       path: "/setup",
       name: "setup",
       component: () => import("@/views/SetupView.vue"),

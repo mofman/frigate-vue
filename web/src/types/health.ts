@@ -20,6 +20,8 @@ export type Notice = {
   acknowledgeable: boolean;
   acknowledged_at: number | null;
   muted_at: number | null;
+  /** set on problems the browser finds in the config, which have no history */
+  check?: { text: string; docs?: string };
 };
 
 /** What the Health tab's filter shows. */

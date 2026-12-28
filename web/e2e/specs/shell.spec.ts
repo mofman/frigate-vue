@@ -25,11 +25,12 @@ function adminMenu(frigateApp: {
   page: import("@playwright/test").Page;
 }) {
   const name = frigateApp.isMobile ? "Account" : "Settings";
-  return () => frigateApp.page.getByRole("button", { name }).click();
+  return () =>
+    frigateApp.page.getByRole("button", { name, exact: true }).first().click();
 }
 
 test.describe("admin menu", () => {
-  test("admins reach system, logs and the config editor", async ({
+  test("admins reach settings, system, logs and the config editor", async ({
     frigateApp,
   }) => {
     const page = frigateApp.page;
@@ -47,6 +48,10 @@ test.describe("admin menu", () => {
     await open();
     await page.getByRole("menuitem", { name: "Configuration Editor" }).click();
     await expect(page).toHaveURL(/\/config$/);
+
+    await open();
+    await page.getByRole("menuitem", { name: "Settings" }).click();
+    await expect(page).toHaveURL(/\/settings/);
   });
 
   test("restart asks first, then waits for Frigate", async ({ frigateApp }) => {
@@ -64,7 +69,7 @@ test.describe("admin menu", () => {
     ).toBeVisible();
   });
 
-  test("viewers get a disabled settings entry and no admin items", async ({
+  test("viewers go straight to their settings and get no admin items", async ({
     frigateApp,
   }) => {
     const page = frigateApp.page;
@@ -72,12 +77,16 @@ test.describe("admin menu", () => {
       profile: { username: "viewer", role: "viewer" },
     });
     await frigateApp.goto("/");
-    if (!frigateApp.isMobile) {
-      await expect(
-        page.getByRole("button", { name: "Settings" }),
-      ).toBeDisabled();
-    }
     await page.getByRole("button", { name: "Account" }).click();
     await expect(page.getByRole("menuitem", { name: "Logs" })).toHaveCount(0);
+    if (frigateApp.isMobile) {
+      await page.getByRole("menuitem", { name: "Settings" }).click();
+    } else {
+      await page.keyboard.press("Escape");
+      await page.getByRole("link", { name: "Settings" }).click();
+    }
+    await expect(page).toHaveURL(/\/settings/);
+    await expect(page.getByText("Notifications").first()).toBeVisible();
+    await expect(page.getByText("Camera management")).toHaveCount(0);
   });
 });

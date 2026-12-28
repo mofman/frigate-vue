@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
  * Account popover: who is signed in and logout. On phones, where the rail's
- * settings menu is not in the dock, it also carries the admin pages.
+ * settings menu is not in the dock, it also carries those pages.
  */
 import { computed, shallowRef } from "vue";
-import { LogOut } from "@lucide/vue";
+import { useRouter } from "vue-router";
+import { LogOut, Settings } from "@lucide/vue";
 import { baseUrl } from "@/api/baseUrl";
 import { useConfig, useIsAdmin, useProfile } from "@/composables/useFrigate";
 import { useT } from "@/composables/useT";
@@ -14,6 +15,7 @@ import MenuLabel from "@/components/ui/MenuLabel.vue";
 import AdminMenuItems from "./AdminMenuItems.vue";
 
 const { t } = useT(["views/app", "common"]);
+const router = useRouter();
 const isAdmin = useIsAdmin();
 const menu = shallowRef<InstanceType<typeof PopoverMenu> | null>(null);
 const { data: profile } = useProfile();
@@ -25,6 +27,11 @@ const logoutUrl = computed(
 const isAnonymous = computed(
   () => !profile.value || profile.value.username === "anonymous",
 );
+
+function openSettings() {
+  menu.value?.close();
+  void router.push("/settings");
+}
 
 function logout() {
   window.location.href = logoutUrl.value;
@@ -41,8 +48,12 @@ function logout() {
       {{ profile?.username ?? t("account.anonymous") }}
     </div>
     <div v-if="profile?.role" class="account-role">{{ profile.role }}</div>
-    <div v-if="isAdmin" class="account-admin">
-      <AdminMenuItems @done="menu?.close()" />
+    <div class="account-admin">
+      <AdminMenuItems v-if="isAdmin" @done="menu?.close()" />
+      <MenuItem v-else role="menuitem" @click="openSettings">
+        <template #icon><Settings /></template>
+        {{ t("common:menu.settings") }}
+      </MenuItem>
       <div class="account-divider" role="separator" />
     </div>
     <MenuItem v-if="!isAnonymous" @click="logout">

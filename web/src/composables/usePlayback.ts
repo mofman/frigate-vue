@@ -21,7 +21,11 @@ export type SeekOptions = {
 };
 
 export function usePlayback(
-  options: { initialMode?: PlaybackMode; initialTime?: number } = {},
+  options: {
+    initialMode?: PlaybackMode;
+    initialTime?: number;
+    defaultRate?: number;
+  } = {},
 ) {
   const now = () => Date.now() / 1000;
 
@@ -29,8 +33,8 @@ export function usePlayback(
   /** wall clock time of what is on screen (live: now) */
   const time = shallowRef(options.initialTime ?? now());
   const playing = shallowRef(true);
-  /** recorded playback speed, back to 1x whenever we return to live */
-  const rate = shallowRef(1);
+  /** recorded playback speed, back to the default whenever we return to live */
+  const rate = shallowRef(options.defaultRate ?? 1);
   const scrubbing = shallowRef(false);
   const scrubTime = shallowRef(time.value);
   /** newest recorded instant reported by the recording player */
@@ -55,7 +59,7 @@ export function usePlayback(
     scrubbing.value = false;
     mode.value = "live";
     playing.value = true;
-    rate.value = 1;
+    rate.value = options.defaultRate ?? 1;
     time.value = now();
   }
 

@@ -140,11 +140,25 @@ the matching System tab. All three routes are admin only and lazy loaded.
 - [x] Enrichments: inference time and rate per enrichment
 - [x] Health: registry notices (acknowledge, mute, hidden list, show all again, severity filter) and the hardware pane (detection, hwaccel, enrichments, camera connections, re-check)
 - [x] Logs: frigate / go2rtc / nginx in the hash, last 200 lines then a live stream, older lines on scroll up, level filter, copy, download, line details
-- [ ] Health: browser side config checks (needs the settings form section configs ported first)
+- [x] Health: browser side config checks, from the settings section messages flagged `health`
 - [ ] Health: stream checks (ffprobe every camera; the stream rules are now in `utils/streamIssues.ts`)
 - [ ] Cameras: keyframe analysis in the probe dialog
 - [ ] Logs: websocket message feed tab
 - [ ] Status bar notices summary (the old bar listed active notices)
+
+## Phase 10: Settings
+
+At `/settings?page=<id>&camera=<name>`. Admins get every page, viewers only UI
+settings and Notifications.
+
+- [x] Config logic in `src/settings/` (diffs, overrides, section configs, validation), framework free and unit tested
+- [x] Schema driven form (`components/settings/form`) for all global, camera, system and enrichment sections
+- [x] Drafts survive moving between pages; Save, Undo, Save all with a preview, Reset, leave guard
+- [x] Masks and zones (SVG editor), motion tuner, camera management with clone and delete, profiles
+- [x] Users, roles, go2rtc streams, triggers, UI settings, Frigate+, media sync, region grid
+- [x] Links from the rail, the phone account menu, Explore and Health
+- [ ] UI settings: custom dashboard layouts with import / export (the dashboard has no custom layouts yet)
+- [ ] Verify against a real Frigate server. Back up `config.yml`, change a global value, a camera override, a zone and a user, then compare the YAML
 
 ## Backlog: pages not yet rebuilt
 
@@ -153,16 +167,16 @@ These were removed with the React app and can be recovered from git history
 Those with a sidebar slot show as disabled items until they land.
 
 - [x] Explore: label summary, results grid with date and offset paging, filters in the URL, typed `key:value` search, saved searches, semantic and similarity search, multi-select delete, object dialog (details, editing, regenerate, transcription, attributes, Frigate+), Tracking Details (clip, timeline, overlay, annotation offset)
-  - [ ] Add Trigger (needs the Settings triggers page)
+  - [x] Add Trigger
   - [ ] Debug Replay action (needs the replay page)
-  - [ ] Create Object Mask from a tracking step (needs the Settings masks page)
+  - [x] Create Object Mask from a tracking step
   - [ ] Camera groups in the camera filter
 - [x] Exports (list grouped by case, live job progress, play, download, share, rename, delete)
   - [ ] Case management: create, edit, delete, move exports between cases
-- [ ] Settings (UI settings, camera settings, masks / zones, users, notifications, enrichments)
+- [x] Settings: see Phase 10
 - [ ] Face library, classification models
 - [ ] Chat
 - [ ] Debug replay, motion search
 - [x] Setup wizard: first run flow at `/setup` (account, cameras, detector, hwaccel, recording, restart) and the Add Camera wizard (ONVIF probe or brand url, stream roles, live validation)
   - [ ] Add Camera: estimated bandwidth readout (live sessions do not report bandwidth yet)
-  - [ ] Add Camera entry point in Settings (needs the camera management page)
+  - [x] Add Camera entry point in Settings

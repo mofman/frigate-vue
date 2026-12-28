@@ -90,6 +90,7 @@ export type FrigateConfig = {
   classification?: { custom?: Record<string, unknown> };
   genai?: Record<string, { provider?: string; roles?: string[] }>;
   proxy?: { logout_url?: string };
+  notifications?: { enabled: boolean };
   model?: { attributes_map?: Record<string, string[]> };
   /** true when the config failed validation and Frigate started without it */
   safe_mode?: boolean;
@@ -143,6 +144,10 @@ export type FrigateCameraState = {
     autotracking: boolean;
     audio_transcription?: boolean;
     notifications?: boolean;
+    alerts?: boolean;
+    detections?: boolean;
+    object_descriptions?: boolean;
+    review_descriptions?: boolean;
     notifications_suspended?: number;
   };
   motion: boolean;

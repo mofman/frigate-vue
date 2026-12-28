@@ -54,6 +54,17 @@ function downloadVideo() {
   );
 }
 
+function addTrigger() {
+  void router.push({
+    name: "settings",
+    query: {
+      page: "triggers",
+      camera: props.event.camera,
+      event_id: props.event.id,
+    },
+  });
+}
+
 function viewInHistory() {
   void router.push({
     name: "camera",
@@ -109,6 +120,13 @@ function viewInHistory() {
           @click="emit('findSimilar')"
         >
           {{ t("itemMenu.findSimilar.label") }}
+        </MenuItem>
+        <MenuItem
+          v-if="admin && canFindSimilar"
+          role="menuitem"
+          @click="addTrigger"
+        >
+          {{ t("itemMenu.addTrigger.label") }}
         </MenuItem>
         <MenuItem
           v-if="detail && event.has_clip"

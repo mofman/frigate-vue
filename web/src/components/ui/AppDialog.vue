@@ -3,7 +3,7 @@
  * Modal dialog on the native <dialog> element: focus trapping, Escape and
  * top layer stacking come from the browser.
  */
-import { shallowRef, watch } from "vue";
+import { shallowRef, useId, watch } from "vue";
 import { X } from "@lucide/vue";
 import { useT } from "@/composables/useT";
 
@@ -15,6 +15,7 @@ const props = defineProps<{
 }>();
 const open = defineModel<boolean>("open", { required: true });
 const { t } = useT(["views/app"]);
+const titleId = useId();
 const dialog = shallowRef<HTMLDialogElement | null>(null);
 
 watch(
@@ -40,13 +41,14 @@ function onCancel(event: Event) {
   <dialog
     ref="dialog"
     class="app-dialog"
+    :aria-labelledby="titleId"
     :style="{ inlineSize: width ?? '440px' }"
     @cancel="onCancel"
     @close="open = false"
     @click="onBackdrop"
   >
     <header class="app-dialog__header">
-      <h2>{{ title }}</h2>
+      <h2 :id="titleId">{{ title }}</h2>
       <button
         type="button"
         class="app-dialog__close"

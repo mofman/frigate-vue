@@ -8,8 +8,7 @@
     "exports": "Exports",
     "settings": "Settings",
     "account": "Account",
-    "back": "Back",
-    "comingSoon": "Not yet available in the new interface"
+    "back": "Back"
   },
   "account": {
     "signedInAs": "Signed in as",
@@ -277,5 +276,22 @@
     "nameInvalid": "Use letters, numbers, - and _ only",
     "nameReserved": "That name is reserved",
     "nameTaken": "A group with that name exists"
+  },
+  "settings": {
+    "show": "Show",
+    "hide": "Hide",
+    "addItem": "Add an item...",
+    "remove": "Remove {{name}}",
+    "keyInvalid": "Enter a name that is not in use yet",
+    "discard": "Discard",
+    "yamlMapping": "Enter this as \"key: value\" lines",
+    "yamlInvalid": "This is not valid YAML",
+    "moveHint": "Drag, or use the arrow keys",
+    "uiDesc": "These choices are kept in this browser and only affect you.",
+    "streamingDesc": "Smart shows a still image until something happens on a camera. Always keeps every live stream running.",
+    "layoutDesc": "How the cameras are arranged on the live dashboard.",
+    "playInBackgroundDesc": "Keep the live stream of an open camera running while this tab is hidden.",
+    "lowBandwidthDesc": "Open cameras with a smaller stream, for slow or metered connections.",
+    "shapePoint": "Point {{number}}"
   }
 }

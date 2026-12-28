@@ -3,6 +3,11 @@
 import { dismissToast, useToasts } from "@/composables/useToast";
 
 const toasts = useToasts();
+
+function runAction(id: number, run: () => void) {
+  dismissToast(id);
+  run();
+}
 </script>
 
 <template>
@@ -22,13 +27,21 @@ const toasts = useToasts();
           {{ toast.message }}
         </button>
         <RouterLink
-          v-if="toast.action"
+          v-if="toast.action && 'to' in toast.action"
           class="toast__action"
           :to="toast.action.to"
           @click="dismissToast(toast.id)"
         >
           {{ toast.action.label }}
         </RouterLink>
+        <button
+          v-else-if="toast.action"
+          type="button"
+          class="toast__action"
+          @click="runAction(toast.id, toast.action.run)"
+        >
+          {{ toast.action.label }}
+        </button>
       </div>
     </TransitionGroup>
   </div>
@@ -60,6 +73,10 @@ const toasts = useToasts();
 
   &.is-success {
     border-color: var(--live-border);
+  }
+
+  &.is-warning {
+    border-color: color-mix(in srgb, var(--warning) 45%, transparent);
   }
 
   &.is-error {

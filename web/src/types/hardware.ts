@@ -29,6 +29,11 @@ export type FrigatePlusModel = {
   id: string;
   name: string;
   supportedDetectors: string[];
+  /** the device a Hailo model was built for, absent on every other model */
+  hailoDevice?: string;
+  baseModel?: string;
+  trainDate?: string;
+  isBaseModel?: boolean;
   width: number;
   height: number;
 };

@@ -95,6 +95,16 @@ export function invalidate(prefix: string) {
   }
 }
 
+/**
+ * Fetch now, never settling for a request that was already under way: after a
+ * save, that one may carry the old data.
+ */
+export async function refetch(key: QueryKey) {
+  const id = serialize(key);
+  await entryFor(id).inflight?.catch(() => undefined);
+  await load(id, key);
+}
+
 /** Write data into the cache, eg after an optimistic mutation. */
 export function mutate<T>(
   key: QueryKey,
@@ -189,7 +199,9 @@ export function useQuery<T>(
       if (entry.data !== undefined) data.value = entry.data as T;
       error.value = entry.error;
 
-      if (Date.now() - entry.updatedAt > staleTime) void revalidate();
+      if (entry.updatedAt === 0 || Date.now() - entry.updatedAt > staleTime) {
+        void revalidate();
+      }
       if (refreshInterval) {
         timer = setInterval(() => {
           if (document.visibilityState === "visible") void revalidate();

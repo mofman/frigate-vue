@@ -366,6 +366,16 @@ test.describe("explore object dialog", () => {
     await dialog.getByText("Person left").click();
 
     await dialog
+      .getByRole("button", { name: "Actions for this step" })
+      .first()
+      .click();
+    await page.getByRole("menuitem", { name: "Create Object Mask" }).click();
+    await expect(page).toHaveURL(/page=masksAndZones&camera=front_door/);
+    await expect(page.getByText("4 points")).toBeVisible();
+    await page.goBack();
+    await dialog.getByRole("radio", { name: /tracking details/i }).click();
+
+    await dialog
       .getByRole("button", { name: /adjust annotation settings/i })
       .click();
     await dialog.getByRole("button", { name: /increase annotation/i }).click();
@@ -443,10 +453,30 @@ test.describe("explore semantic search", () => {
     const page = frigateApp.page;
     await mockEvents(page, makeEvents(1));
     await open(frigateApp, "/explore?max_score=0.7");
+    // the message is only readable once the search strings have loaded
+    await expect(
+      page.getByText("Max Score").filter({ visible: true }).first(),
+    ).toBeVisible();
     const search = page.getByRole("combobox", { name: "Search" });
     await search.pressSequentially("min_score:80 ");
     await expect(page.getByText(/must be less than or equal/)).toBeVisible();
     await expect(page).not.toHaveURL(/min_score/);
+  });
+
+  test("starts a trigger from a card", async ({ frigateApp }) => {
+    const page = frigateApp.page;
+    await mockEvents(page, makeEvents(1));
+    await open(frigateApp, "/explore?cameras=front_door");
+    await page
+      .locator(".explore-card")
+      .first()
+      .getByRole("button", { name: "More" })
+      .click();
+    await page.getByRole("menuitem", { name: "Add trigger" }).click();
+    await expect(page).toHaveURL(/page=triggers&camera=front_door/);
+    await expect(
+      page.getByRole("dialog", { name: "Create Trigger" }),
+    ).toBeVisible();
   });
 
   test("finds similar objects from a card", async ({ frigateApp }) => {

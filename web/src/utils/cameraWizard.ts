@@ -35,6 +35,12 @@ function fixedHash(name: string, prefix: string) {
   return `${prefix}_${/^[0-9]/.test(hex) ? `a${hex.slice(1)}` : hex}`;
 }
 
+/** Id for something the user gave a name in any script. */
+export function idFromName(input: string, prefix: string): string {
+  const normalized = input.trim().replace(/\s+/g, "_").toLowerCase();
+  return isValidId(normalized) ? normalized : fixedHash(input, prefix);
+}
+
 export function processCameraName(input: string): {
   name: string;
   friendlyName?: string;

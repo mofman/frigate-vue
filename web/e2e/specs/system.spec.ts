@@ -11,9 +11,6 @@ test.describe("system", () => {
       "true",
     );
     await expect(
-      page.getByText("Your Frigate installation is healthy"),
-    ).toBeVisible();
-    await expect(
       page.getByRole("heading", { name: "Hardware", exact: true }),
     ).toBeVisible();
 
@@ -26,6 +23,36 @@ test.describe("system", () => {
     await expect(
       page.locator(".threshold-chart__value.is-warning").first(),
     ).toHaveText("75.5ms");
+  });
+
+  test("config problems link to their page and can be muted", async ({
+    frigateApp,
+  }) => {
+    const page = frigateApp.page;
+    let muted: { id: string; muted_at: number }[] = [];
+    await page.route("**/api/notices/muted_checks", (route) =>
+      route.fulfill({ json: muted }),
+    );
+    await page.route("**/api/notices/*/mute", (route) => {
+      const id = decodeURIComponent(route.request().url().split("/").at(-2)!);
+      muted = [...muted, { id, muted_at: 1_700_000_000 }];
+      return route.fulfill({ json: { success: true } });
+    });
+    await frigateApp.goto("/system");
+    const rows = page.locator(".notice");
+    await expect(rows.first()).toBeVisible();
+    for (let left = await rows.count(); left > 1; left--) {
+      await rows.first().getByRole("button", { name: /^Mute/ }).click();
+      await expect(rows).toHaveCount(left - 1);
+    }
+    await rows.first().getByRole("button", { name: "Open settings" }).click();
+    await expect(page).toHaveURL(/\/settings\?page=/);
+    await page.goBack();
+    await rows.first().getByRole("button", { name: /^Mute/ }).click();
+    await expect(
+      page.getByText("Your Frigate installation is healthy"),
+    ).toBeVisible();
+    expect(muted.every(({ id }) => id.startsWith("config:"))).toBe(true);
   });
 
   test("storage tab shows disks and the per camera table", async ({

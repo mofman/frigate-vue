@@ -107,6 +107,10 @@
     --tick-minor: #475569;
     --tick-faint: #334155;
 
+    /* outlines in the masks and zones editor; zones bring their own color */
+    --shape-motion-mask: #ef4444;
+    --shape-object-mask: #a3a3a3;
+
     /* code editor */
     --code-bg: var(--bg-deep);
     --code-gutter: var(--bg-base);

@@ -11,6 +11,8 @@ import { invalidate, useQuery } from "@/api/query";
 import { useWsTopic } from "@/api/ws";
 import { cameraLabel, useConfig, useStats } from "@/composables/useFrigate";
 import { useT } from "@/composables/useT";
+import { configChecks } from "@/settings/configChecks";
+import type { FrigateConfig } from "@/settings/configTypes";
 import type {
   DetectionHardware,
   HwaccelRecommendation,
@@ -86,6 +88,42 @@ export function useNotices(showHidden: MaybeRefOrGetter<boolean>) {
       act(http.delete(`notices/${encodeURIComponent(id)}/hidden`)),
     unhideAll: () => act(http.delete("notices/hidden")),
   };
+}
+
+/**
+ * Problems found by reading the config. They have no backend notice, but
+ * muting them is remembered there under their id.
+ */
+export function useConfigChecks() {
+  const { t } = useT(["views/settings"]);
+  const { data: config } = useConfig();
+  const { data: muted, refresh } = useQuery<{ id: string; muted_at: number }[]>(
+    "notices/muted_checks",
+  );
+
+  const checks = computed<Notice[] | undefined>(() => {
+    if (!config.value || !muted.value) return undefined;
+    const mutedAt = new Map(muted.value.map((row) => [row.id, row.muted_at]));
+    return configChecks(config.value as unknown as FrigateConfig, t).map(
+      ({ id, severity, scope, camera, text, docs, link }) => ({
+        id,
+        kind: "config",
+        severity,
+        category: camera ? "camera" : "system",
+        scope: camera ?? scope ?? null,
+        params: {},
+        link: link ?? null,
+        first_seen: 0,
+        last_seen: 0,
+        count: 1,
+        acknowledgeable: false,
+        acknowledged_at: null,
+        muted_at: mutedAt.get(id) ?? null,
+        check: { text, docs },
+      }),
+    );
+  });
+  return { checks, refresh };
 }
 
 /** Rows of the hardware pane, recomputed as stats arrive. */

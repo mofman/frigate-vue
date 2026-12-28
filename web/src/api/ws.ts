@@ -75,6 +75,14 @@ function applyCameraActivity(raw: string) {
       );
     if (config.notifications !== undefined)
       apply(`${name}/notifications/state`, onOff(config.notifications));
+    for (const [topic, value] of [
+      ["review_alerts", config.alerts],
+      ["review_detections", config.detections],
+      ["object_descriptions", config.object_descriptions],
+      ["review_descriptions", config.review_descriptions],
+    ] as const) {
+      if (value !== undefined) apply(`${name}/${topic}/state`, onOff(value));
+    }
     apply(
       `${name}/notifications/suspended`,
       config.notifications_suspended ?? 0,
@@ -184,6 +192,10 @@ export function requestActivitySnapshot() {
 export function useWsTopic<T>(topic: MaybeRefOrGetter<string>) {
   return computed(() => state.get(toValue(topic)) as T | undefined);
 }
+
+/** The same for a topic only known while rendering, eg in a loop. */
+export const wsTopicValue = <T>(topic: string) =>
+  state.get(topic) as T | undefined;
 
 /** Run a callback for every message on a topic, including repeats. */
 export function onWsMessage<T>(topic: string, listener: (payload: T) => void) {
